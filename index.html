@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圓團子大冒險：綠色關卡</title>
+<meta name="claude:search" content="A short English vocabulary game for high school students. The player answers ten word questions while a cartoon fire dragon chases from behind; correct answers hop the player forward, wrong ones let the dragon close in. The last question is a showdown where the dragon gets squashed and a green bouncing ball creature with three sprouts is rescued. Bright lawn scene, chunky buttons, timer, combo and best time.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, fast arcade, a teen-proof quiz that feels like a game
+   IDEA: a side-scrolling chase on a lawn, the dragon right behind you
+   PICTURE: the chase scene itself, big, with the question pad under it
+   COLOUR and TYPE: sky blue, lawn green, dragon red, ink navy; Baloo 2 + Noto Sans TC 900
+   LAYOUT: HUD strip, scene, question pad; one column, stacks on phones */
+:root{color-scheme:light dark;--bg:light-dark(#EAF4FF,#0E1426);--ink:light-dark(#14203D,#EEF2FB);--card:light-dark(#FFFFFF,#18213D);--line:light-dark(#C9D6EA,#2C3760);--mute:light-dark(#4A5672,#AEB8D3);--go:#22A652;--bad:#E5432F;--gold:#FFC531}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans TC',system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:clamp(14px,3vw,28px) max(3vw,12px) 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.top h1{margin:0;font:900 clamp(22px,3.4vw,32px)/1.1 'Noto Sans TC',sans-serif}
+.top h1 span{font-family:'Baloo 2',sans-serif;color:var(--go)}
+.chip{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 14px 'Noto Sans TC',sans-serif;cursor:pointer;min-height:44px}
+.chip:focus-visible,.opt:focus-visible,.big:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.hud{display:grid;grid-template-columns:auto auto 1fr auto;gap:10px 16px;align-items:center;background:var(--card);border:2px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;padding:10px 16px;font-weight:700;font-size:15px}
+.hud b{font:800 22px 'Baloo 2',sans-serif;line-height:1}
+.pips{display:flex;gap:5px;align-items:center}
+.pip{width:18px;height:10px;border-radius:4px;background:var(--line)}
+.pip.on{background:var(--go)}.pips.danger .pip.on{background:var(--bad)}
+.tbar{grid-column:1/-1;height:8px;border-radius:6px;background:var(--line);overflow:hidden}
+.tbar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
+@media(max-width:600px){.hud{grid-template-columns:1fr 1fr;font-size:14px}.hud .dist{grid-column:1/-1}}
+</style>
+<div class="top">
+  <h1>圓團子大冒險 <span>LEVEL 1</span>・綠色關卡</h1>
+  <button class="chip" id="mute" type="button">音效：開</button>
+</div>
+<div class="hud" aria-live="polite">
+  <div>題目 <b id="qn">0</b>/10</div>
+  <div>連擊 <b id="combo">0</b></div>
+  <div class="dist">龍的距離 <span class="pips" id="pips"></span></div>
+  <div>時間 <b id="clock">0.0</b> 秒</div>
+  <div class="tbar"><i id="tfill"></i></div>
+</div>
+
+<style>
+.scene{position:relative;aspect-ratio:2/1;min-height:220px;overflow:hidden;border:2px solid var(--line);border-top:0;border-bottom:0;background:linear-gradient(#7CC8FF,#CDEBFF 70%)}
+.sun{position:absolute;right:7%;top:9%;width:9%;aspect-ratio:1;border-radius:50%;background:#FFE27A;box-shadow:0 0 0 14px #FFE27A55}
+.hill{position:absolute;border-radius:50%;background:#A6DE86}
+.h1{left:-10%;bottom:6%;width:60%;height:55%}.h2{right:-14%;bottom:8%;width:70%;height:48%;background:#94D474}
+.ground{position:absolute;left:0;right:0;bottom:0;height:20%;z-index:4;background:#5DB843 repeating-linear-gradient(90deg,#55AD3C 0 18px,#62BF48 18px 40px);background-position:0 0;transition:background-position .45s ease-out;border-top:5px solid #4A9C33}
+.spr{position:absolute;bottom:18%}.spr svg{display:block;width:100%;height:auto;overflow:visible}
+.player{left:66%;width:11%;z-index:6}
+.player .up{display:none}.player.win .up{display:inline}.player.win .down{display:none}
+.dragon{left:19%;width:22%;z-index:5;transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.dragon .dbody{transform-origin:50% 100%;transition:transform .18s ease-in}
+.dragon.squash .dbody{transform:scale(1.4,.2)}
+.dragon.sunk .dbody{transform:translateY(160%) scale(1.4,.2);transition:transform .7s ease-in}
+.dragon .xe{display:none}.dragon.squash .xe{display:inline}.dragon.squash .ne{display:none}
+.cage{position:absolute;left:28%;bottom:74%;width:30%}
+.fire{position:absolute;left:88%;bottom:36%;width:75%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#FFF3A0,#FFB020 45%,#FF5A1F 75%,transparent);transform-origin:left center;transform:scaleX(0);opacity:0}
+.fire.on{animation:fire .55s ease-out}
+@keyframes fire{0%{transform:scaleX(0);opacity:1}40%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.1);opacity:0}}
+.tail{position:absolute;bottom:17%;width:7%;z-index:5;display:none;transform-origin:50% 100%;animation:wig .4s ease-in-out infinite alternate}
+@keyframes wig{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
+.ball{width:7.5%;z-index:7;display:none}
+.ball.hop svg{animation:bob .6s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1.08,.92)}50%{transform:translateY(-35%) scale(1,1)}}
+.pop{position:absolute;z-index:9;font:900 clamp(18px,3vw,30px)/1.1 'Noto Sans TC',sans-serif;color:#fff;text-shadow:0 3px 0 #14203D,3px 0 0 #14203D,-3px 0 0 #14203D,0 -3px 0 #14203D,2px 2px 0 #14203D,-2px 2px 0 #14203D,2px -2px 0 #14203D,-2px -2px 0 #14203D;white-space:nowrap;pointer-events:none;animation:pop 1s ease-out forwards}
+.pop.huge{font-size:clamp(26px,5vw,52px);color:var(--gold)}
+@keyframes pop{0%{transform:translate(-50%,10px) scale(.6);opacity:0}20%{transform:translate(-50%,0) scale(1.1);opacity:1}100%{transform:translate(-50%,-40px) scale(1);opacity:0}}
+.star{position:absolute;z-index:8;width:22px;height:22px;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);pointer-events:none}
+.ov{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:16px;background:#0E1426B3}
+.ov[hidden]{display:none}
+.box{background:var(--card);color:var(--ink);border-radius:20px;padding:clamp(18px,3vw,28px);max-width:460px;width:100%;text-align:center;box-shadow:0 12px 0 #0E142640}
+.box h2{margin:0 0 8px;font:900 clamp(24px,4vw,34px)/1.15 'Noto Sans TC',sans-serif}
+.box p{margin:0 0 14px;color:var(--mute)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 16px}
+.stats div{border:2px solid var(--line);border-radius:12px;padding:8px 4px;font-size:13px;color:var(--mute)}
+.stats b{display:block;font:800 26px 'Baloo 2',sans-serif;color:var(--ink);line-height:1.1}
+.nm{display:block;font-weight:700;font-size:14px;color:var(--mute);margin-bottom:6px}
+#nm{width:100%;font:700 18px 'Noto Sans TC',sans-serif;padding:10px 14px;min-height:48px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);text-align:center}
+#nm:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.rc{margin:12px 0 4px;padding:10px;border-radius:12px;background:#22A6521F;display:flex;flex-direction:column;gap:2px}
+.rc b{font:900 26px/1.2 'Noto Sans TC',sans-serif;color:var(--ink);overflow-wrap:anywhere}
+.rc span{font-size:14px;color:var(--mute)}
+.big{border:0;border-radius:14px;background:var(--go);color:#fff;font:900 20px 'Noto Sans TC',sans-serif;padding:12px 28px;min-height:52px;cursor:pointer;box-shadow:0 5px 0 #15773A}
+.big:active{transform:translateY(3px);box-shadow:0 2px 0 #15773A}
+</style>
+<div class="scene" id="scene">
+  <div class="sun"></div><div class="hill h1"></div><div class="hill h2"></div>
+  <div class="spr dragon" id="dragon">
+    <div class="cage" id="cage">
+      <svg viewBox="0 0 80 96" aria-hidden="true">
+        <path d="M40 2 v10" stroke="#5A4A3A" stroke-width="4"/>
+        <path d="M8 90 V44 C8 22 22 12 40 12 C58 12 72 22 72 44 V90 Z" fill="#FFFFFF22" stroke="#6B5640" stroke-width="5"/>
+        <g transform="translate(16 44) scale(0.2)"><ellipse cx="120" cy="134" rx="78" ry="70" fill="#2DBF5C"/><path d="M112 66 C106 46 96 34 82 30 M120 64 C119 44 122 28 128 14 M128 66 C138 48 148 40 162 38" stroke="#6FD445" stroke-width="10" fill="none" stroke-linecap="round"/><ellipse cx="100" cy="132" rx="9" ry="13" fill="#1A1420"/><ellipse cx="140" cy="132" rx="9" ry="13" fill="#1A1420"/></g>
+        <path d="M24 16 V90 M40 12 V90 M56 16 V90" stroke="#6B5640" stroke-width="4"/>
+        <path d="M6 90 H74" stroke="#6B5640" stroke-width="6"/>
+      </svg>
+    </div>
+    <div class="dbody">
+      <svg viewBox="0 0 220 180" role="img" aria-label="噴火龍">
+        <path d="M44 128 C14 132 4 104 16 92 C14 110 30 118 50 114 Z" fill="#C8371F"/>
+        <path d="M18 94 L4 80 L22 84 Z" fill="#FFC48A"/>
+        <rect x="68" y="146" width="20" height="24" rx="6" fill="#A82A18"/><rect x="118" y="146" width="20" height="24" rx="6" fill="#A82A18"/>
+        <ellipse cx="102" cy="118" rx="64" ry="46" fill="#E9573F"/>
+        <ellipse cx="114" cy="130" rx="38" ry="28" fill="#FFC48A"/>
+        <path d="M88 86 C72 40 38 38 26 56 C46 58 52 70 50 82 C62 74 76 78 88 92 Z" fill="#B83223"/>
+        <ellipse cx="166" cy="78" rx="40" ry="34" fill="#E9573F"/>
+        <ellipse cx="196" cy="90" rx="22" ry="17" fill="#F06A52"/>
+        <circle cx="206" cy="84" r="3" fill="#7A1E12"/>
+        <path d="M150 50 L142 26 L162 44 Z M174 46 L180 22 L190 44 Z" fill="#FFE3A3"/>
+        <path d="M182 102 l5 8 l5 -8 Z M194 104 l5 8 l5 -8 Z" fill="#FFFFFF"/>
+        <g class="ne"><ellipse cx="168" cy="74" rx="11" ry="12" fill="#FFFFFF"/><circle cx="173" cy="75" r="6" fill="#1A1420"/><path d="M154 58 L182 66" stroke="#7A1E12" stroke-width="5" stroke-linecap="round"/></g>
+        <g class="xe"><path d="M160 66 L176 82 M176 66 L160 82" stroke="#1A1420" stroke-width="5" stroke-linecap="round"/></g>
+      </svg>
+    </div>
+    <div class="fire" id="fire"></div>
+  </div>
+  <div class="tail" id="tail"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M20 80 C10 50 26 34 18 14" stroke="#C8371F" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M18 16 L6 2 L26 6 Z" fill="#FFC48A"/></svg></div>
+  <div class="spr player" id="player">
+    <svg viewBox="-92 152 184 342" role="img" aria-label="玩家">
+      <path d="M-22 380 L-28 476 M22 380 L28 476" stroke="#27305A" stroke-width="22" stroke-linecap="round"/>
+      <ellipse cx="-32" cy="480" rx="20" ry="9" fill="#F2F4F8" stroke="#14203D" stroke-width="3"/><ellipse cx="32" cy="480" rx="20" ry="9" fill="#F2F4F8" stroke="#14203D" stroke-width="3"/>
+      <g class="down"><path d="M-40 302 L-60 372 M40 302 L60 372" stroke="#E8543A" stroke-width="20" stroke-linecap="round"/><circle cx="-62" cy="382" r="13" fill="#F3C29B"/><circle cx="62" cy="382" r="13" fill="#F3C29B"/></g>
+      <g class="up"><path d="M-38 300 L-78 222 M38 300 L78 222" stroke="#E8543A" stroke-width="20" stroke-linecap="round"/><circle cx="-82" cy="212" r="13" fill="#F3C29B"/><circle cx="82" cy="212" r="13" fill="#F3C29B"/></g>
+      <rect x="-44" y="282" width="88" height="112" rx="30" fill="#E8543A"/>
+      <path d="M-16 330 h32 v22 h-32 Z" fill="#C63F28"/>
+      <circle cx="0" cy="238" r="44" fill="#F3C29B"/>
+      <path d="M-46 232 C-48 196 -22 182 4 184 C30 186 48 200 46 230 C34 214 14 208 -6 210 C-24 212 -38 220 -46 232 Z" fill="#2A2230"/>
+      <path d="M-6 186 L4 166 L12 188" fill="#2A2230"/>
+      <ellipse cx="-14" cy="240" rx="5" ry="7" fill="#2A2230"/><ellipse cx="14" cy="240" rx="5" ry="7" fill="#2A2230"/>
+      <path d="M-12 256 q12 12 24 0" stroke="#2A2230" stroke-width="4" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+  <div class="spr ball" id="ball">
+    <svg viewBox="0 0 240 260" role="img" aria-label="綠色圓團子">
+      <path d="M112 66 C106 46 96 34 82 30 M120 64 C119 44 122 28 128 14 M128 66 C138 48 148 40 162 38" stroke="#6FD445" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <path d="M102 196 L97 238 M138 196 L143 238" stroke="#1A1420" stroke-width="4.5" stroke-linecap="round"/>
+      <ellipse cx="91" cy="240" rx="12" ry="5.5" fill="#1A1420"/><ellipse cx="149" cy="240" rx="12" ry="5.5" fill="#1A1420"/>
+      <ellipse cx="120" cy="134" rx="78" ry="70" fill="#2DBF5C"/>
+      <path d="M44 146 C52 186 86 206 120 206 C156 206 190 184 196 144 C184 176 154 190 120 190 C88 190 58 176 44 146 Z" fill="#1F8F43"/>
+      <ellipse cx="88" cy="96" rx="22" ry="11" fill="#FFFFFF" opacity="0.55" transform="rotate(-28 88 96)"/>
+      <ellipse cx="100" cy="132" rx="8.5" ry="13" fill="#1A1420"/><ellipse cx="140" cy="132" rx="8.5" ry="13" fill="#1A1420"/>
+      <circle cx="103" cy="126" r="3.2" fill="#FFFFFF"/><circle cx="143" cy="126" r="3.2" fill="#FFFFFF"/>
+      <path d="M106 152 q14 16 28 0 Z" fill="#7A2A22"/>
+    </svg>
+  </div>
+  <div class="ground" id="ground"></div>
+
+  <div class="ov" id="startOv">
+    <div class="box">
+      <h2>噴火龍抓走了圓團子！</h2>
+      <p>答對就往前跑，答錯或太慢，龍就追上來。<br>撐過 9 題，第 10 題回頭把龍揍扁！</p>
+      <button class="big" id="startBtn" type="button">開始</button>
+    </div>
+  </div>
+  <div class="ov" id="failOv" hidden>
+    <div class="box">
+      <h2>被龍追上了！</h2>
+      <p id="failMsg">再跑一次，這次別讓牠靠近。</p>
+      <button class="big" data-again type="button">再試一次</button>
+    </div>
+  </div>
+  <div class="ov" id="winOv" hidden>
+    <div class="box">
+      <h2>救出綠色圓團子！</h2>
+      <p id="winMsg"></p>
+      <label class="nm" for="nm">輸入名字，截圖傳給老師</label>
+      <input id="nm" maxlength="12" placeholder="例如：王小明 12號" autocomplete="off">
+      <div class="rc"><b id="cName">（還沒輸入名字）</b><span>B1L5 綠色關卡・<span id="cDate"></span></span></div>
+      <div class="stats">
+        <div>通關時間<b id="sTime">0</b>秒</div>
+        <div>前 9 題答對<b id="sRight">0</b>題</div>
+        <div>個人最佳<b id="sBest">-</b>秒</div>
+      </div>
+      <button class="big" data-again type="button">再玩一次</button>
+    </div>
+  </div>
+</div>
+
+<style>
+.pad{background:var(--card);border:2px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:16px}
+.prompt{text-align:center;margin:0 0 14px;min-height:64px;display:flex;flex-direction:column;justify-content:center}
+.prompt .kind{font-size:14px;color:var(--mute);font-weight:700}
+.prompt .word{font:800 clamp(30px,5vw,44px)/1.1 'Baloo 2',sans-serif}
+.prompt .sent{font:700 clamp(18px,2.6vw,22px)/1.4 'Noto Sans TC',sans-serif}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.opt{border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:14px;min-height:58px;padding:10px 12px;font:700 19px 'Noto Sans TC','Baloo 2',sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line);text-align:left;display:flex;gap:10px;align-items:center}
+.opt kbd{font:800 14px 'Baloo 2',sans-serif;border:2px solid var(--line);border-radius:8px;padding:0 7px;color:var(--mute)}
+.opt.ok{background:var(--go);border-color:var(--go);color:#fff;box-shadow:0 4px 0 #15773A}
+.opt.no{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:0 4px 0 #A82A18}
+.opt:disabled{cursor:default}
+.note{margin:12px 2px 0;font-size:13px;color:var(--mute)}
+@media(max-width:600px){.opts{grid-template-columns:1fr}.opt{min-height:52px;font-size:18px}}
+</style>
+<div class="pad">
+  <div class="prompt" id="prompt"><span class="kind">準備好就按「開始」</span></div>
+  <div class="opts" id="opts"></div>
+</div>
+<p class="note">題目：B1L5 Home Again 課文單字 1–10。前 9 題考中文意思，第 10 題用課文句子打龍。電腦上可以按數字鍵 1 到 4 作答。</p>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const WORDS=[['difficulty','困難'],['otherwise','否則；不然'],['aware','知道的；意識到的'],['eventually','終於；最後'],['confirm','確認'],['scared','害怕的'],['approach','靠近；接近'],['shelter','收容所；避難所'],['crowded','擁擠的'],['forever','永遠']];
+const MEAN=WORDS.map(w=>w[1]).concat(['精疲力竭的','領養','幸運的事','醒來']);
+const BOSS=[
+ ["Jimmy had ___ taking care of puppies.",'difficulty',['shelter','forever','otherwise']],
+ ["You'd better get up now; ___, you won't catch the flight.",'otherwise',['eventually','forever','aware']],
+ ["My guess was soon ___.",'confirmed',['approached','scared','crowded']],
+ ["When \u201cThe Truck\u201d was ___, we felt scared and ran away.",'approaching','confirming,aware,eventually'.split(',')],
+ ["The shelter was ___ with sick, smelly, and angry dogs.",'crowded',['aware','scared','forever']],
+ ["If nobody took me home, I would have to stay there ___.",'forever',['otherwise','eventually','aware']]];
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const scene=$('scene'),dragon=$('dragon'),player=$('player'),ball=$('ball'),cage=$('cage'),tail=$('tail'),ground=$('ground');
+let S,timerRAF,muted=false,AC=null;
+
+function snd(f,d,type='square',v=.06){if(muted)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;g.gain.value=v;o.connect(g);g.connect(AC.destination);const t=AC.currentTime;g.gain.exponentialRampToValueAtTime(.0001,t+d);o.start(t);o.stop(t+d)}catch(e){}}
+const sGood=()=>{snd(660,.12);setTimeout(()=>snd(990,.16),90)},sBad=()=>snd(140,.3,'sawtooth',.07),sBoom=()=>{snd(90,.5,'sawtooth',.12);setTimeout(()=>snd(60,.6,'square',.08),80)};
+
+function pips(){const p=$('pips');p.innerHTML=Array.from({length:5},(_,i)=>`<span class="pip${i<S.gap?' on':''}"></span>`).join('');p.classList.toggle('danger',S.gap<=1)}
+function placeDragon(){dragon.style.left=(44-S.gap*8.5)+'%'}
+function popText(txt,xPct,yPct,big){const e=document.createElement('div');e.className='pop'+(big?' huge':'');e.textContent=txt;e.style.left=Math.min(82,Math.max(18,xPct))+'%';e.style.top=yPct+'%';scene.appendChild(e);setTimeout(()=>e.remove(),1000)}
+function stars(x,y,n=10){const r=scene.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('div');s.className='star';s.style.left=x*r.width/100+'px';s.style.top=y*r.height/100+'px';scene.appendChild(s);const a=Math.random()*Math.PI*2,d=60+Math.random()*90;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1) rotate(180deg)`,opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>s.remove()}}
+function shake(){scene.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,4px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}],{duration:320})}
+
+function reset(){
+  cancelAnimationFrame(timerRAF);
+  S={i:0,gap:3,combo:0,right:0,boss:shuf(BOSS),bi:0,order:shuf(WORDS).slice(0,9),t0:0,busy:false,phase:'run',bossTries:0,off:0};
+  dragon.className='spr dragon';player.className='spr player';player.style.left='';
+  ball.style.display='none';ball.className='spr ball';cage.style.display='';tail.style.display='none';
+  ground.style.backgroundPosition='0 0';
+  placeDragon();pips();$('qn').textContent='0';$('combo').textContent='0';$('clock').textContent='0.0';$('tfill').style.transform='scaleX(1)';
+  $('prompt').innerHTML='<span class="kind">準備好就按「開始」</span>';$('opts').innerHTML='';
+}
+function start(){reset();$('startOv').hidden=true;$('failOv').hidden=true;$('winOv').hidden=true;S.t0=performance.now();clockTick();next()}
+function clockTick(){if(S.phase==='done')return;$('clock').textContent=((performance.now()-S.t0)/1000).toFixed(1);requestAnimationFrame(clockTick)}
+
+function next(){
+  S.busy=false;
+  let kind,html,ans,opts,limit;
+  if(S.i<9){const [w,m]=S.order[S.i];ans=m;opts=shuf([m,...shuf(MEAN.filter(x=>x!==m)).slice(0,3)]);kind=`第 ${S.i+1} 題・選出中文意思`;html=`<span class="word">${w}</span>`;limit=10}
+  else{S.phase='boss';const [s,a,d]=S.boss[S.bi%S.boss.length];ans=a;opts=shuf([a,...d]);kind=S.bossTries?'再來一次！選出正確的字':'決戰！選出正確的字，揍扁噴火龍';html=`<span class="sent">${s}</span>`;limit=15}
+  $('qn').textContent=Math.min(S.i+1,10);
+  $('prompt').innerHTML=`<span class="kind">${kind}</span>${html}`;
+  $('opts').innerHTML=opts.map((o,k)=>`<button class="opt" type="button" data-v="${o}"><kbd>${k+1}</kbd>${o}</button>`).join('');
+  S.ans=ans;startTimer(limit);
+}
+function startTimer(sec){cancelAnimationFrame(timerRAF);const t=performance.now(),f=$('tfill');const step=()=>{const r=1-(performance.now()-t)/(sec*1000);f.style.transform=`scaleX(${Math.max(0,r)})`;if(r<=0){answer(null);return}timerRAF=requestAnimationFrame(step)};timerRAF=requestAnimationFrame(step)}
+
+function answer(btn){
+  if(S.busy||S.phase==='done')return;S.busy=true;cancelAnimationFrame(timerRAF);
+  const ok=btn&&btn.dataset.v===S.ans;
+  for(const b of $('opts').children){b.disabled=true;if(b.dataset.v===S.ans)b.classList.add('ok')}
+  if(btn&&!ok)btn.classList.add('no');
+  if(S.phase==='boss'){ok?smash():bossMiss(!btn);return}
+  if(ok){S.right++;S.combo++;S.gap=Math.min(5,S.gap+1);sGood();
+    S.off-=90;ground.style.backgroundPosition=S.off+'px 0';
+    player.animate([{transform:'translateY(0)'},{transform:'translateY(-35%)'},{transform:'translateY(0)'}],{duration:420,easing:'ease-out'});
+    popText(S.combo>=3?`${S.combo} 連擊！`:'答對！',71,18,S.combo>=3);
+  }else{S.combo=0;S.gap--;sBad();fire();shake();popText(btn?'答錯！龍追上來了':'太慢了！',50,18)}
+  $('combo').textContent=S.combo;placeDragon();pips();
+  if(S.gap<=0){setTimeout(()=>{S.phase='done';$('failMsg').textContent=`你撐到第 ${S.i+1} 題。再跑一次，這次別讓牠靠近！`;$('failOv').hidden=false},700);return}
+  S.i++;setTimeout(next,ok?650:900);
+}
+function fire(){const f=$('fire');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')}
+function bossMiss(slow){S.bossTries++;S.bi++;sBad();fire();shake();popText(slow?'太慢了！龍噴火了':'沒打中！龍噴火了',50,18);setTimeout(next,1100)}
+
+function smash(){
+  S.phase='done';const total=(performance.now()-S.t0)/1000;
+  const sr=scene.getBoundingClientRect(),pr=player.getBoundingClientRect(),dr=dragon.getBoundingClientRect();
+  const dx=(dr.left+dr.width*.45)-(pr.left+pr.width/2);
+  player.classList.add('win');
+  const jump=player.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,-${sr.height*.55}px)`},{transform:`translate(${dx}px,-${dr.height*.15}px)`}],{duration:650,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});
+  jump.onfinish=()=>{
+    const tier=S.right>=9?3:S.right>=6?2:1;
+    sBoom();shake();dragon.classList.add('squash');
+    const cx=(dr.left+dr.width/2-sr.left)/sr.width*100;
+    stars(cx,72,tier*8);
+    popText(tier===3?'砸進地底！':tier===2?'壓成薄餅！':'揍扁了！',cx,30,true);
+    if(tier===3){setTimeout(()=>{dragon.classList.add('sunk');tail.style.left=(cx-3)+'%';tail.style.display='block';shake()},500)}
+    const cr=cage.getBoundingClientRect();cage.style.display='none';
+    ball.style.display='block';ball.style.transition='none';
+    ball.style.left=(cr.left-sr.left)/sr.width*100+'%';ball.style.bottom=(sr.bottom-cr.bottom)/sr.height*100+'%';
+    setTimeout(()=>{
+      player.animate([{transform:`translate(${dx}px,-${dr.height*.15}px)`},{transform:`translate(${dx*.5}px,-${sr.height*.3}px)`},{transform:'translate(0,0)'}],{duration:600,easing:'ease-in-out',fill:'forwards'});
+      ball.style.transition='left .9s ease-in-out, bottom .9s ease-in-out';ball.classList.add('hop');ball.style.left='56%';ball.style.bottom='18%';sGood();
+    },tier===3?1100:700);
+    setTimeout(()=>win(total,tier),2300);
+  };
+}
+function win(total,tier){
+  let best=null;try{best=parseFloat(localStorage.getItem('bounce-l1-best'))||null;if(!best||total<best){localStorage.setItem('bounce-l1-best',total.toFixed(1))}}catch(e){}
+  const isBest=!best||total<best;
+  $('sTime').textContent=total.toFixed(1);$('sRight').textContent=S.right;$('sBest').textContent=(isBest?total:best).toFixed(1);
+  $('winMsg').textContent=(isBest?'新紀錄！':'')+(tier===3?'全對！龍被砸進地底，只剩尾巴在外面。':tier===2?'很強！龍被壓成薄餅。':'過關！下次多答對幾題，揍得更大力。')+(S.bossTries?` 打龍多花了 ${S.bossTries} 次。`:'');
+  const d=new Date();$('cDate').textContent=`${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  let nm='';try{nm=localStorage.getItem('bounce-name')||''}catch(e){}
+  $('nm').value=nm;setName();
+  $('winOv').hidden=false;
+}
+function setName(){const v=$('nm').value.trim();$('cName').textContent=v||'（還沒輸入名字）';try{localStorage.setItem('bounce-name',v)}catch(e){}}
+
+$('opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b)});
+document.addEventListener('keydown',e=>{if(!S||S.busy||S.phase==='done'||!$('startOv').hidden)return;const n=+e.key;if(n>=1&&n<=4){const b=$('opts').children[n-1];if(b)answer(b)}});
+$('startBtn').addEventListener('click',start);
+$('nm').addEventListener('input',setName);
+for(const b of document.querySelectorAll('[data-again]'))b.addEventListener('click',start);
+$('mute').addEventListener('click',()=>{muted=!muted;$('mute').textContent='音效：'+(muted?'關':'開')});
+reset();
+}
+</script>
+</body>
+</html>
