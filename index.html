@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>圓團子大冒險：綠色關卡</title>
-<meta name="claude:search" content="A short English vocabulary game for high school students. The player answers ten word questions while a cartoon fire dragon chases from behind; correct answers hop the player forward, wrong ones let the dragon close in. The last question is a showdown where the dragon gets squashed and a green bouncing ball creature with three sprouts is rescued. Bright lawn scene, chunky buttons, timer, combo and best time.">
+<meta name="claude:search" content="A short English vocabulary game for high school students. The player answers ten word questions while a red fire-breathing dragon chases a chibi sword-and-shield hero from behind; correct answers hop the player forward, wrong ones let the dragon close in. The last question is a showdown where the dragon gets squashed and a green bouncing ball creature with three sprouts is rescued. Bright lawn scene, chunky buttons, timer, combo and best time.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: loud, fast arcade, a teen-proof quiz that feels like a game
@@ -57,16 +57,21 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans TC
 .h1{left:-10%;bottom:6%;width:60%;height:55%}.h2{right:-14%;bottom:8%;width:70%;height:48%;background:#94D474}
 .ground{position:absolute;left:0;right:0;bottom:0;height:20%;z-index:4;background:#5DB843 repeating-linear-gradient(90deg,#55AD3C 0 18px,#62BF48 18px 40px);background-position:0 0;transition:background-position .45s ease-out;border-top:5px solid #4A9C33}
 .spr{position:absolute;bottom:18%}.spr svg{display:block;width:100%;height:auto;overflow:visible}
-.player{left:66%;width:11%;z-index:6}
-.player .up{display:none}.player.win .up{display:inline}.player.win .down{display:none}
-.dragon{left:19%;width:22%;z-index:5;transition:left .5s cubic-bezier(.3,1.4,.5,1)}
+.spr img{display:block;width:100%;height:auto}
+.player{left:66%;width:13%;z-index:6}
+.player img{transition:transform .15s}.player.attack img{transform:scaleX(-1)}
+.dragon{left:17%;width:26%;z-index:5;transition:left .5s cubic-bezier(.3,1.4,.5,1)}
 .dragon .dbody{transform-origin:50% 100%;transition:transform .18s ease-in}
 .dragon.squash .dbody{transform:scale(1.4,.2)}
 .dragon.sunk .dbody{transform:translateY(160%) scale(1.4,.2);transition:transform .7s ease-in}
-.dragon .xe{display:none}.dragon.squash .xe{display:inline}.dragon.squash .ne{display:none}
-.cage{position:absolute;left:28%;bottom:74%;width:30%}
-.fire{position:absolute;left:88%;bottom:36%;width:75%;height:34%;border-radius:50%;background:radial-gradient(closest-side,#FFF3A0,#FFB020 45%,#FF5A1F 75%,transparent);transform-origin:left center;transform:scaleX(0);opacity:0}
-.fire.on{animation:fire .55s ease-out}
+.dizzy{position:absolute;left:70%;bottom:14%;width:26%;aspect-ratio:2/1;display:none;animation:spin 1s linear infinite}
+.dragon.squash .dizzy{display:block}.dragon.sunk .dizzy{display:none}
+.dizzy i{position:absolute;width:30%;aspect-ratio:1;background:var(--gold);clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)}
+.dizzy i:nth-child(1){left:0;top:30%}.dizzy i:nth-child(2){left:35%;top:0}.dizzy i:nth-child(3){left:70%;top:30%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cage{position:absolute;left:44%;bottom:50%;width:17%;z-index:2}
+.dragon .fire{position:absolute;left:86%;bottom:22%;width:62%;height:auto;transform-origin:left center;transform:scaleX(0);opacity:0;pointer-events:none}
+.dragon .fire.on{animation:fire .55s ease-out}
 @keyframes fire{0%{transform:scaleX(0);opacity:1}40%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1.1);opacity:0}}
 .tail{position:absolute;bottom:17%;width:7%;z-index:5;display:none;transform-origin:50% 100%;animation:wig .4s ease-in-out infinite alternate}
 @keyframes wig{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
@@ -106,41 +111,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'Noto Sans TC
         <path d="M6 90 H74" stroke="#6B5640" stroke-width="6"/>
       </svg>
     </div>
-    <div class="dbody">
-      <svg viewBox="0 0 220 180" role="img" aria-label="噴火龍">
-        <path d="M44 128 C14 132 4 104 16 92 C14 110 30 118 50 114 Z" fill="#C8371F"/>
-        <path d="M18 94 L4 80 L22 84 Z" fill="#FFC48A"/>
-        <rect x="68" y="146" width="20" height="24" rx="6" fill="#A82A18"/><rect x="118" y="146" width="20" height="24" rx="6" fill="#A82A18"/>
-        <ellipse cx="102" cy="118" rx="64" ry="46" fill="#E9573F"/>
-        <ellipse cx="114" cy="130" rx="38" ry="28" fill="#FFC48A"/>
-        <path d="M88 86 C72 40 38 38 26 56 C46 58 52 70 50 82 C62 74 76 78 88 92 Z" fill="#B83223"/>
-        <ellipse cx="166" cy="78" rx="40" ry="34" fill="#E9573F"/>
-        <ellipse cx="196" cy="90" rx="22" ry="17" fill="#F06A52"/>
-        <circle cx="206" cy="84" r="3" fill="#7A1E12"/>
-        <path d="M150 50 L142 26 L162 44 Z M174 46 L180 22 L190 44 Z" fill="#FFE3A3"/>
-        <path d="M182 102 l5 8 l5 -8 Z M194 104 l5 8 l5 -8 Z" fill="#FFFFFF"/>
-        <g class="ne"><ellipse cx="168" cy="74" rx="11" ry="12" fill="#FFFFFF"/><circle cx="173" cy="75" r="6" fill="#1A1420"/><path d="M154 58 L182 66" stroke="#7A1E12" stroke-width="5" stroke-linecap="round"/></g>
-        <g class="xe"><path d="M160 66 L176 82 M176 66 L160 82" stroke="#1A1420" stroke-width="5" stroke-linecap="round"/></g>
-      </svg>
-    </div>
-    <div class="fire" id="fire"></div>
+    <div class="dbody"><img src="dragon.webp" alt="噴火龍" width="720" height="544"></div>
+    <div class="dizzy" aria-hidden="true"><i></i><i></i><i></i></div>
+    <img class="fire" id="fire" src="fire.webp" alt="" width="420" height="383">
   </div>
   <div class="tail" id="tail"><svg viewBox="0 0 40 80" aria-hidden="true"><path d="M20 80 C10 50 26 34 18 14" stroke="#C8371F" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M18 16 L6 2 L26 6 Z" fill="#FFC48A"/></svg></div>
-  <div class="spr player" id="player">
-    <svg viewBox="-92 152 184 342" role="img" aria-label="玩家">
-      <path d="M-22 380 L-28 476 M22 380 L28 476" stroke="#27305A" stroke-width="22" stroke-linecap="round"/>
-      <ellipse cx="-32" cy="480" rx="20" ry="9" fill="#F2F4F8" stroke="#14203D" stroke-width="3"/><ellipse cx="32" cy="480" rx="20" ry="9" fill="#F2F4F8" stroke="#14203D" stroke-width="3"/>
-      <g class="down"><path d="M-40 302 L-60 372 M40 302 L60 372" stroke="#E8543A" stroke-width="20" stroke-linecap="round"/><circle cx="-62" cy="382" r="13" fill="#F3C29B"/><circle cx="62" cy="382" r="13" fill="#F3C29B"/></g>
-      <g class="up"><path d="M-38 300 L-78 222 M38 300 L78 222" stroke="#E8543A" stroke-width="20" stroke-linecap="round"/><circle cx="-82" cy="212" r="13" fill="#F3C29B"/><circle cx="82" cy="212" r="13" fill="#F3C29B"/></g>
-      <rect x="-44" y="282" width="88" height="112" rx="30" fill="#E8543A"/>
-      <path d="M-16 330 h32 v22 h-32 Z" fill="#C63F28"/>
-      <circle cx="0" cy="238" r="44" fill="#F3C29B"/>
-      <path d="M-46 232 C-48 196 -22 182 4 184 C30 186 48 200 46 230 C34 214 14 208 -6 210 C-24 212 -38 220 -46 232 Z" fill="#2A2230"/>
-      <path d="M-6 186 L4 166 L12 188" fill="#2A2230"/>
-      <ellipse cx="-14" cy="240" rx="5" ry="7" fill="#2A2230"/><ellipse cx="14" cy="240" rx="5" ry="7" fill="#2A2230"/>
-      <path d="M-12 256 q12 12 24 0" stroke="#2A2230" stroke-width="4" fill="none" stroke-linecap="round"/>
-    </svg>
-  </div>
+  <div class="spr player" id="player"><img src="hero.webp" alt="玩家" width="456" height="520"></div>
   <div class="spr ball" id="ball">
     <svg viewBox="0 0 240 260" role="img" aria-label="綠色圓團子">
       <path d="M112 66 C106 46 96 34 82 30 M120 64 C119 44 122 28 128 14 M128 66 C138 48 148 40 162 38" stroke="#6FD445" stroke-width="7" fill="none" stroke-linecap="round"/>
@@ -229,7 +205,7 @@ function snd(f,d,type='square',v=.06){if(muted)return;try{AC=AC||new (window.Aud
 const sGood=()=>{snd(660,.12);setTimeout(()=>snd(990,.16),90)},sBad=()=>snd(140,.3,'sawtooth',.07),sBoom=()=>{snd(90,.5,'sawtooth',.12);setTimeout(()=>snd(60,.6,'square',.08),80)};
 
 function pips(){const p=$('pips');p.innerHTML=Array.from({length:5},(_,i)=>`<span class="pip${i<S.gap?' on':''}"></span>`).join('');p.classList.toggle('danger',S.gap<=1)}
-function placeDragon(){dragon.style.left=(44-S.gap*8.5)+'%'}
+function placeDragon(){dragon.style.left=(40-S.gap*7.6)+'%'}
 function popText(txt,xPct,yPct,big){const e=document.createElement('div');e.className='pop'+(big?' huge':'');e.textContent=txt;e.style.left=Math.min(82,Math.max(18,xPct))+'%';e.style.top=yPct+'%';scene.appendChild(e);setTimeout(()=>e.remove(),1000)}
 function stars(x,y,n=10){const r=scene.getBoundingClientRect();for(let i=0;i<n;i++){const s=document.createElement('div');s.className='star';s.style.left=x*r.width/100+'px';s.style.top=y*r.height/100+'px';scene.appendChild(s);const a=Math.random()*Math.PI*2,d=60+Math.random()*90;s.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d}px)) scale(1) rotate(180deg)`,opacity:0}],{duration:700,easing:'ease-out'}).onfinish=()=>s.remove()}}
 function shake(){scene.animate([{transform:'translate(0,0)'},{transform:'translate(-8px,4px)'},{transform:'translate(7px,-5px)'},{transform:'translate(-4px,2px)'},{transform:'translate(0,0)'}],{duration:320})}
@@ -237,7 +213,7 @@ function shake(){scene.animate([{transform:'translate(0,0)'},{transform:'transla
 function reset(){
   cancelAnimationFrame(timerRAF);
   S={i:0,gap:3,combo:0,right:0,boss:shuf(BOSS),bi:0,order:shuf(WORDS).slice(0,9),t0:0,busy:false,phase:'run',bossTries:0,off:0};
-  dragon.className='spr dragon';player.className='spr player';player.style.left='';
+  dragon.className='spr dragon';player.className='spr player';player.getAnimations().forEach(a=>a.cancel());player.style.left='';
   ball.style.display='none';ball.className='spr ball';cage.style.display='';tail.style.display='none';
   ground.style.backgroundPosition='0 0';
   placeDragon();pips();$('qn').textContent='0';$('combo').textContent='0';$('clock').textContent='0.0';$('tfill').style.transform='scaleX(1)';
@@ -280,7 +256,7 @@ function smash(){
   S.phase='done';const total=(performance.now()-S.t0)/1000;
   const sr=scene.getBoundingClientRect(),pr=player.getBoundingClientRect(),dr=dragon.getBoundingClientRect();
   const dx=(dr.left+dr.width*.45)-(pr.left+pr.width/2);
-  player.classList.add('win');
+  player.classList.add('attack');
   const jump=player.animate([{transform:'translate(0,0)'},{transform:`translate(${dx*.5}px,-${sr.height*.55}px)`},{transform:`translate(${dx}px,-${dr.height*.15}px)`}],{duration:650,easing:'cubic-bezier(.3,0,.7,1)',fill:'forwards'});
   jump.onfinish=()=>{
     const tier=S.right>=9?3:S.right>=6?2:1;
@@ -293,7 +269,7 @@ function smash(){
     ball.style.display='block';ball.style.transition='none';
     ball.style.left=(cr.left-sr.left)/sr.width*100+'%';ball.style.bottom=(sr.bottom-cr.bottom)/sr.height*100+'%';
     setTimeout(()=>{
-      player.animate([{transform:`translate(${dx}px,-${dr.height*.15}px)`},{transform:`translate(${dx*.5}px,-${sr.height*.3}px)`},{transform:'translate(0,0)'}],{duration:600,easing:'ease-in-out',fill:'forwards'});
+      player.animate([{transform:`translate(${dx}px,-${dr.height*.15}px)`},{transform:`translate(${dx*.5}px,-${sr.height*.3}px)`},{transform:'translate(0,0)'}],{duration:600,easing:'ease-in-out',fill:'forwards'}).onfinish=()=>player.classList.remove('attack');
       ball.style.transition='left .9s ease-in-out, bottom .9s ease-in-out';ball.classList.add('hop');ball.style.left='56%';ball.style.bottom='18%';sGood();
     },tier===3?1100:700);
     setTimeout(()=>win(total,tier),2300);
